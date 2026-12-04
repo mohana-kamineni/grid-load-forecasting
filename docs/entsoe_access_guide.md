@@ -1,6 +1,12 @@
 # ENTSO-E Transparency Platform Access Guide
 
-This guide describes how to obtain and configure access to the **ENTSO-E Transparency Platform** for Project P4.
+This guide describes how to obtain and configure access to the **ENTSO-E Transparency Platform** for Project P4, including independent acquisition of **Actual Total Load `[6.1.A]`** prior to running full benchmark analyses.
+
+> [!IMPORTANT]
+> **Dataset Availability on a Fresh Clone:**
+> * `data/processed/real_se3_day_ahead_forecast_6_1_b_2022_2025.parquet` (`[6.1.B]`) is included in the repository under **CC BY 4.0** (Item 1 of ENTSO-E's [List of Data Available for Free Re-Use](https://transparencyplatform.zendesk.com/hc/en-us/article_attachments/40921869379729)).
+> * `data/processed/real_se3_actual_load_6_1_a_2022_2025.parquet` (`[6.1.A]`) is **excluded from Git redistribution** because `[6.1.A]` is not on ENTSO-E's Free Re-Use list and Clause 3.1 of the [Terms of Use](https://transparencyplatform.zendesk.com/hc/en-us/article_attachments/40921869376401) requires respecting primary owner rights. Fresh cloners must acquire `[6.1.A]` independently before running data-dependent evaluations.
+> * **Upstream Revision Notice:** Because ENTSO-E publishes post-delivery settlement reconciliations over time, a newly downloaded `[6.1.A]` snapshot may differ slightly from the frozen `2026-09-24` (`revisionNumber=1`) study snapshot (`SHA-256: 37492c997d528aaeb38d5dff09a66879d5a4fdad2b939fdcecf70fffdcce9450`).
 
 ---
 
@@ -35,6 +41,13 @@ The ENTSO-E Transparency Platform provides a public REST API under Regulation (E
    ```
    > [!CAUTION]
    > Never commit `.env` or paste your token into public issues/commits. `.gitignore` is configured to exclude all `.env` files.
+
+### Step 5: Acquire and Normalize `[6.1.A]` (and/or `[6.1.B]`)
+Run the acquisition module from the repository root:
+```bash
+python -m src.data.acquire
+```
+This retrieves yearly XML documents (`2022–2025`, SE3 `10Y1001A1001A46L`, `docType=A65`, `processType=A16` / `A01`) into `data/raw/`, records query metadata in `data/metadata/`, parses XML points via [`src/data/ingest.py`](../src/data/ingest.py) (`period_start + (position - 1) * delta` UTC timestamps, unit code `MAW`, bidding zone `area_code`, first-occurrence deduplication, chronological UTC sort), and writes `data/processed/real_se3_actual_load_6_1_a_2022_2025.parquet` (ignored by Git via `.gitignore`).
 
 ---
 

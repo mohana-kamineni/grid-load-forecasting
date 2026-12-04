@@ -414,4 +414,16 @@ Evaluated on strictly identical origin sets (`set(gbdt_origins) == set(baseline_
 * **Credential & Secret Hygiene:** **THOROUGH** — Zero tokens logged, committed, or manifested. `.gitignore` strictly enforced.
 * **Empirical Credibility:** **METHODOLOGICALLY SOUND** — Pre-commitment pre-recorded; single blind test run; frozen results reported without cherry-picking or post-hoc adjustments.
 
+---
+
+## 14. Retrospective Verification & Errata (Stage 2, December 2026)
+
+All historical findings and numbers in Sections 1–13 are preserved verbatim. A retrospective offline audit ([`scripts/verify_frozen_benchmark.py`](scripts/verify_frozen_benchmark.py) and [`docs/data_provenance_and_quality.md`](docs/data_provenance_and_quality.md)) recorded five clarifications:
+
+1. **Cryptographic Provenance Erratum:** Original acquisition (`2026-09-24`) logged UTF-8 byte sizes (`file_size_bytes`), not SHA-256 checksums. Retrospective SHA-256 digests for both tracked Parquet files and all 8 locally archived XML files (with Windows `\r\n` vs manifest `\n` byte reconciliation) are now recorded in [`docs/data_provenance_and_quality.md`](docs/data_provenance_and_quality.md).
+2. **Forecast `[6.1.B]` Core Completeness:** Across 2022–2024 ($N = 26,304$ hours), `[6.1.B]` contains 26,237 observed hours and 67 isolated 1-hour missing gaps (`0.2547%`; Train: 46, Val: 12, Test: 9), with `0` simultaneous dual dropouts across `[6.1.A]` and `[6.1.B]`.
+3. **Aligned `H2` Operational Comparison (`N = 4,376` vs `N = 4,385`):** Section 12.2 (`N = 4,376` heading) reports `ENTSO-E [6.1.B]` on `N = 4,376` (`230.79 MW` MAE, `r = 0.9874`) alongside full-test `N = 4,385` rows for `GBDT` (`334.92`) and `Daily Seasonal-Naive` (`488.25`). Recomputing both strictly on the identical `N = 4,376` subset gives `GBDT h=24`: MAE `334.98 MW` (RMSE `469.38`, MAPE `3.64%`, Bias `-36.61`, `r = 0.9682`) and `Daily Seasonal-Naive h=24`: MAE `488.16 MW` (RMSE `687.91`, MAPE `5.39%`, Bias `+18.21`).
+4. **Frozen UTC Calendar Feature Limitation:** `compute_target_calendar_features()` in `src/features/calendar.py` extracts attributes from UTC timestamps rather than `Europe/Stockholm` local timestamps (`100.0%` shift in `hour_of_day`, `6.61%` in `day_of_week`/`day_of_month`, `0.38%` in `is_public_holiday` across canonical 26,304 hours). Preserved unmodified under the frozen protocol.
+5. **Automated Test Suite:** Expanded from 63 to 68 automated tests via `tests/test_verify_frozen_benchmark.py`.
+
 

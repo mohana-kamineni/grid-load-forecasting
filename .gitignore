@@ -44,6 +44,7 @@ data/raw/*
 data/processed/*
 !data/processed/.gitkeep
 !data/processed/*.parquet
+data/processed/real_se3_actual_load_6_1_a_2022_2025.parquet
 data/metadata/*
 !data/metadata/.gitkeep
 !data/metadata/*.json

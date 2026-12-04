@@ -102,6 +102,13 @@ class TestFeaturePipelineIntegrity(unittest.TestCase):
         
         Specifically covers the special 2024 H1 h=168 case.
         """
+        if not self.actual_parquet.exists():
+            self.skipTest(
+                "Requires real SE3 Actual Total Load [6.1.A] Parquet "
+                "(data/processed/real_se3_actual_load_6_1_a_2022_2025.parquet); "
+                "acquire locally via docs/entsoe_access_guide.md."
+            )
+
         horizons = [1, 6, 24, 168]
         partitions = ["train", "validation", "test"]
 
