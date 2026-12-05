@@ -1,4 +1,4 @@
-# Walkthrough — Project P4: Grid Load Forecasting for Operational Planning (Complete)
+# Walkthrough: Project P4 — Grid Load Forecasting for Operational Planning (Complete)
 
 This document provides the complete end-to-end record of Project P4: Gate 0 forensic audit, heuristic baseline floors, conservative GBDT modeling, validation diagnostics, and final blind test evaluation on Sweden SE3 hourly load.
 
@@ -14,7 +14,7 @@ Following external review and dataset audit, **Option B** is formally selected:
 
 ---
 
-## 2. Item 1 — Authoritative 2025 Raw XML Reconciliation
+## 2. Item 1: Authoritative 2025 Raw XML Reconciliation
 
 To resolve the earlier arithmetic inconsistency between "8,760 expected / 13 missing / 8,029 PT60M", a forensic audit was executed directly on the raw XML files (`actual_load_6_1_a_SE3_2025_*.xml` and `day_ahead_forecast_6_1_b_SE3_2025_*.xml`):
 
@@ -43,7 +43,7 @@ To resolve the earlier arithmetic inconsistency between "8,760 expected / 13 mis
 
 ---
 
-## 3. Item 2 — Forensic Extraction of the 43 Missing Timestamps in 2022–2024
+## 3. Item 2: Forensic Extraction of the 43 Missing Timestamps in 2022–2024
 
 Across the core 2022–2024 study ($N = 26,304$ hours), exactly 43 hours are missing in Actual Total Load [6.1.A]:
 * **2022:** 13 missing hours (out of 8,760)
@@ -105,7 +105,7 @@ Across the core 2022–2024 study ($N = 26,304$ hours), exactly 43 hours are mis
 
 ---
 
-## 4. Item 3 — Downstream Feature Lag Impact & Leakage-Safe Handling Policy
+## 4. Item 3: Downstream Feature Lag Impact & Leakage-Safe Handling Policy
 
 We audited the effect of the 43 missing hours on lag features ($y_{t-1}, y_{t-24}, y_{t-168}$) across the 26,136 post-warmup hours:
 
@@ -123,7 +123,7 @@ We audited the effect of the 43 missing hours on lag features ($y_{t-1}, y_{t-24
 
 ---
 
-## 5. Items 4 & 5 — Gate 0.4 Linear Interpolation Threshold & Provenance Phrasing
+## 5. Items 4 & 5: Gate 0.4 Linear Interpolation Threshold & Provenance Phrasing
 
 ### 5.1. Verified Findings Statement
 > **Finding:** No evidence of the tested artificial-data signatures was detected under the implemented diagnostics and thresholds.
@@ -137,7 +137,7 @@ In `src/audit/artificial_data.py`, `detect_linear_interpolation` was updated to 
 
 ---
 
-## 6. Item 6 — Difference Histogram Peak Diurnal Ramp Diagnostic
+## 6. Item 6: Difference Histogram Peak Diurnal Ramp Diagnostic
 
 Inspection of the first difference distribution in `real_se3_gate0_differences.png` revealed an asymmetric positive tail ($> 500$ MW). An hourly diurnal breakdown in local `Europe/Stockholm` time confirmed this is the direct physical consequence of the sharp morning industrial and commercial load ramp:
 
@@ -159,7 +159,7 @@ Inspection of the first difference distribution in `real_se3_gate0_differences.p
 
 ---
 
-## 7. Item 7 — Gate 0.5 Four-Part Documentation Structure
+## 7. Item 7: Gate 0.5 Four-Part Documentation Structure
 
 ### 7.1. Documented Forecast Semantics
 * **Data Item:** Day-ahead Total Load Forecast [6.1.B]
@@ -207,9 +207,9 @@ The diagnostic figures generated from the real SE3 load series (2022–2024 hour
 
 ---
 
-## 9. Item 8 — Master Decision & State Confirmation
+## 9. Item 8: Master Decision & State Confirmation
 
-### Master Verdict: **`PASS — HOURLY SE3 ACTUAL TOTAL LOAD, 2022–2024`**
+### Master Verdict: **`PASS: HOURLY SE3 ACTUAL TOTAL LOAD, 2022–2024`**
 
 **Approved Core Protocol Constraints:**
 1. **Core Study Period:** 2022-01-01 00:00 UTC through 2024-12-31 23:00 UTC ($N = 26,304$ physical hours).
@@ -225,7 +225,7 @@ Phase 1 Baselines completed and documented below.
 
 ---
 
-## 10. Phase 1 — Heuristic Baseline Forecasting Models
+## 10. Phase 1: Heuristic Baseline Forecasting Models
 
 In accordance with Phase 1 instructions, the non-learned heuristic baselines were constructed and evaluated across the core 2022–2024 study population ($N = 26,093$ evaluated hours post-warmup).
 
@@ -256,7 +256,7 @@ In accordance with Phase 1 instructions, the non-learned heuristic baselines wer
 
 > [!NOTE]
 > **Diagnostic Reference for Horizon h=168:**
-> **Reference only — not a valid 168-hour-ahead forecast. Uses y[T−24], which is available only 24 hours before the target and therefore represents a much shorter information horizon. Shown solely to illustrate the effect of forecast lead time.**
+> **Reference only: not a valid 168-hour-ahead forecast. Uses y[T−24], which is available only 24 hours before the target and therefore represents a much shorter information horizon. Shown solely to illustrate the effect of forecast lead time.**
 > * Fixed lag $y_{T-24}$ at target $T$: MAE = **509.12 MW**, RMSE = 714.27 MW, MAPE = **5.36%** ($N = 26,093$). This reference is excluded from the valid 168-hour baseline floor.
 
 ### 10.3. Descriptive External Benchmark: ENTSO-E Day-ahead Forecast [6.1.B] ($N = 26,027$ Hours)
@@ -294,7 +294,7 @@ Where information availability and forecast horizons are more comparable:
 
 ---
 
-## 11. Phase 2 — Conservative GBDT Implementation & Validation Evaluation
+## 11. Phase 2: Conservative GBDT Implementation & Validation Evaluation
 
 Phase 2 implementation followed the strictly frozen, approved experimental protocol:
 * **Model Engine:** `sklearn.ensemble.HistGradientBoostingRegressor`
@@ -409,14 +409,14 @@ Evaluated on strictly identical origin sets (`set(gbdt_origins) == set(baseline_
 * The ENTSO-E Day-ahead Forecast [6.1.B] represents an external operational benchmark issued under a documented D-1 10:00 CET information boundary (14–38 hours lead time). On the 2024 H2 test set, it achieves MAE 230.79 MW (2.55% MAPE, $r = 0.9874$) vs 334.92 MW (3.64% MAPE) for the historical-only GBDT at $h=24$, illustrating the operational performance achievable under a day-ahead information regime.
 
 ### 13.2. Project Readiness Assessment
-* **Mathematical & Temporal Rigor:** **STRONG** — The Gate 0 temporal audit resolved the 2025 resolution transition, proved 172 distinct affected rows with zero pairwise collisions across 903 pairs, eliminated lookahead, and enforced strict chronological origin/target split rules.
-* **Engineering & Code Quality:** **RESEARCH-GRADE / REPRODUCIBLE** — Fully modular pipeline (`audit`, `data`, `baselines`, `features`, `models`); 63 automated unit and regression tests passing; comprehensive fault injection.
-* **Credential & Secret Hygiene:** **THOROUGH** — Zero tokens logged, committed, or manifested. `.gitignore` strictly enforced.
-* **Empirical Credibility:** **METHODOLOGICALLY SOUND** — Pre-commitment pre-recorded; single blind test run; frozen results reported without cherry-picking or post-hoc adjustments.
+* **Mathematical & Temporal Rigor:** **STRONG.** The Gate 0 temporal audit resolved the 2025 resolution transition, proved 172 distinct affected rows with zero pairwise collisions across 903 pairs, eliminated lookahead, and enforced strict chronological origin/target split rules.
+* **Engineering & Code Quality:** **RESEARCH-GRADE / REPRODUCIBLE.** Fully modular pipeline (`audit`, `data`, `baselines`, `features`, `models`); 63 automated unit and regression tests passing; comprehensive fault injection.
+* **Credential & Secret Hygiene:** **THOROUGH.** Zero tokens logged, committed, or manifested. `.gitignore` strictly enforced.
+* **Empirical Credibility:** **METHODOLOGICALLY SOUND.** Pre-commitment pre-recorded; single blind test run; frozen results reported without cherry-picking or post-hoc adjustments.
 
 ---
 
-## 14. Retrospective Verification & Errata (Stage 2, December 2026)
+## 14. Retrospective Verification and Errata (December 2026)
 
 All historical findings and numbers in Sections 1–13 are preserved verbatim. A retrospective offline audit ([`scripts/verify_frozen_benchmark.py`](scripts/verify_frozen_benchmark.py) and [`docs/data_provenance_and_quality.md`](docs/data_provenance_and_quality.md)) recorded five clarifications:
 
